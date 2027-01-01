@@ -1,0 +1,48 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gesture-spell-api"
+version = "1.0.0"
+description = "Ultra-lightweight zero-TensorFlow gesture spell recognition service (3-layer Quick, Draw! CNN) with HTML5 Canvas UI and out-of-distribution stroke rejection."
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [
+    { name = "Huynh Quoc Anh", email = "huynhquocanh11112222@gmail.com" },
+]
+dependencies = [
+    "numpy>=1.26.0",
+    "pillow>=10.0.0",
+]
+
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.30.0",
+    "python-multipart>=0.0.9",
+]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+]
+
+[project.scripts]
+gesture-spell-api = "gesture_spell_api.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+gesture_spell_api = ["static/*.html"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
