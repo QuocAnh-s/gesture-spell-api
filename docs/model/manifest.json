@@ -1,0 +1,117 @@
+{
+  "version": "gesture-quickdraw-zigzag-3class-v1",
+  "runtime": "browser-float32-js",
+  "labels": [
+    "meteor",
+    "wind",
+    "barrier"
+  ],
+  "inputShape": [
+    64,
+    64,
+    1
+  ],
+  "totalParams": 220903,
+  "weightsBytes": 883612,
+  "weightsSha256": "79503b6dd9829e0bf77e3a66181c00e4bf52848198fad92936f89b39fd792b2c",
+  "policy": {
+    "confidenceThreshold": 0.55,
+    "maxNormalizedEntropy": 0.65,
+    "minTop2Margin": 0.2,
+    "minInkRatio": 0.015,
+    "maxInkRatio": 0.75
+  },
+  "tensors": [
+    {
+      "name": "conv1_w",
+      "shape": [
+        5,
+        5,
+        1,
+        24
+      ],
+      "offset": 0,
+      "length": 600
+    },
+    {
+      "name": "conv1_b",
+      "shape": [
+        24
+      ],
+      "offset": 600,
+      "length": 24
+    },
+    {
+      "name": "conv2_w",
+      "shape": [
+        3,
+        3,
+        24,
+        36
+      ],
+      "offset": 624,
+      "length": 7776
+    },
+    {
+      "name": "conv2_b",
+      "shape": [
+        36
+      ],
+      "offset": 8400,
+      "length": 36
+    },
+    {
+      "name": "conv3_w",
+      "shape": [
+        3,
+        3,
+        36,
+        48
+      ],
+      "offset": 8436,
+      "length": 15552
+    },
+    {
+      "name": "conv3_b",
+      "shape": [
+        48
+      ],
+      "offset": 23988,
+      "length": 48
+    },
+    {
+      "name": "dense1_w",
+      "shape": [
+        3072,
+        64
+      ],
+      "offset": 24036,
+      "length": 196608
+    },
+    {
+      "name": "dense1_b",
+      "shape": [
+        64
+      ],
+      "offset": 220644,
+      "length": 64
+    },
+    {
+      "name": "dense2_w",
+      "shape": [
+        64,
+        3
+      ],
+      "offset": 220708,
+      "length": 192
+    },
+    {
+      "name": "dense2_b",
+      "shape": [
+        3
+      ],
+      "offset": 220900,
+      "length": 3
+    }
+  ]
+}

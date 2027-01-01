@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Gesture Spell CNN — Live Browser Demo (Zero Backend)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --ok: #10b981;
+      --err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .container { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 16px;
+      margin-bottom: 24px;
+    }
+    h1 { margin: 0; font-size: 1.45rem; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .badge {
+      background: #10b98122;
+      color: var(--ok);
+      border: 1px solid #10b98155;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .repo-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.85rem;
+      padding: 4px 10px;
+      border: 1px solid #334155;
+      border-radius: 999px;
+    }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; }
+    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2 { margin: 0 0 10px; font-size: 1.02rem; }
+    #pad {
+      width: 100%;
+      height: 300px;
+      background: #ffffff;
+      border-radius: 10px;
+      border: 2px solid #334155;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+    }
+    .legend {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    button {
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--accent); color: #0b1120; }
+    .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid #334155; }
+    .presets { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 10px; }
+    .presets button {
+      padding: 7px 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+    }
+    .result-row {
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    #preview64 {
+      width: 64px;
+      height: 64px;
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+    .spell-title { font-size: 1.28rem; font-weight: 700; }
+    .pill {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+    .pill-ok { background: #10b98122; color: var(--ok); }
+    .pill-rej { background: #ef444422; color: var(--err); }
+    .bar-row { margin: 10px 0; }
+    .bar-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 4px; }
+    .bar-track {
+      height: 10px;
+      background: #0f172a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #38bdf8, #10b981);
+      width: 0%;
+      transition: width 0.2s ease;
+    }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+    .metric {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      text-align: center;
+    }
+    .metric .val { font-size: 1.05rem; font-weight: 700; color: var(--accent); }
+    .metric .lbl { font-size: 0.72rem; color: var(--muted); }
+    pre {
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+      overflow-x: auto;
+      margin: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Gesture Spell CNN — Live Browser Demo</h1>
+        <div class="subtitle">Real 3-Layer CNN (220,903 params · 883 KB) running 100% client-side in your browser</div>
+      </div>
+      <div class="header-actions">
+        <span class="badge" id="model-badge">Loading CNN weights...</span>
+        <a class="repo-link" href="https://github.com/QuocAnh-s/gesture-spell-api" target="_blank" rel="noopener">GitHub Repo ↗</a>
+      </div>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Draw a Spell Rune (Mouse or Touch)</h2>
+        <canvas id="pad" width="320" height="300"></canvas>
+        <div class="legend">
+          <span>△ Meteor</span>
+          <span>⚡ Zigzag → Wind</span>
+          <span>◯ Barrier</span>
+        </div>
+        <div class="btn-row">
+          <button class="btn-primary" id="cast-btn" disabled>Cast Spell</button>
+          <button class="btn-secondary" id="clear-btn">Clear</button>
+        </div>
+        <div class="presets">
+          <button type="button" onclick="drawPreset('triangle')">Demo △</button>
+          <button type="button" onclick="drawPreset('zigzag')">Demo ⚡</button>
+          <button type="button" onclick="drawPreset('circle')">Demo ◯</button>
+          <button type="button" onclick="drawPreset('scribble')">Test OOD</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>2. Real-Time CNN Inference &amp; OOD Guard</h2>
+        <div class="result-row">
+          <canvas id="preview64" width="64" height="64" title="Preprocessed 64x64 CNN input"></canvas>
+          <div>
+            <div class="spell-title" id="spell-name">Loading model...</div>
+            <div class="subtitle" id="spell-sub">Draw a Triangle, Zigzag, or Circle — or click a Demo button.</div>
+          </div>
+        </div>
+
+        <div class="bar-row">
+          <div class="bar-label"><span>☄️ Meteor Strike (Triangle)</span><span id="p-meteor">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="b-meteor"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>🌪️ Gale Storm (Zigzag)</span><span id="p-wind">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="b-wind"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-label"><span>🛡️ Arcane Barrier (Circle)</span><span id="p-barrier">0%</span></div>
+          <div class="bar-track"><div class="bar-fill" id="b-barrier"></div></div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric"><div class="val" id="m-lat">—</div><div class="lbl">Browser Latency</div></div>
+          <div class="metric"><div class="val" id="m-ent">—</div><div class="lbl">Entropy (≤0.65)</div></div>
+          <div class="metric"><div class="val" id="m-mar">—</div><div class="lbl">Top-2 Margin</div></div>
+        </div>
+
+        <pre id="json-out">{ "status": "Loading 883 KB Float32 CNN weights..." }</pre>
+      </div>
+    </div>
+  </div>
+
+  <script src="./cnn_web.js"></script>
+  <script>
+    const canvas = document.getElementById("pad");
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    const preview = document.getElementById("preview64");
+    const pctx = preview.getContext("2d", { willReadFrequently: true });
+    const castBtn = document.getElementById("cast-btn");
+    let engine = null;
+    let drawing = false;
+
+    function resetCanvas() {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = "#111827";
+      ctx.lineWidth = 10;
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+      pctx.fillStyle = "#020617";
+      pctx.fillRect(0, 0, 64, 64);
+    }
+    resetCanvas();
+
+    async function loadModel() {
+      try {
+        const [mResp, wResp] = await Promise.all([
+          fetch("./model/manifest.json"),
+          fetch("./model/weights.bin"),
+        ]);
+        const manifest = await mResp.json();
+        const buf = await wResp.arrayBuffer();
+        engine = window.GestureWebCNN.createEngine(manifest, buf);
+        document.getElementById("model-badge").textContent =
+          `Ready · ${(buf.byteLength / 1024).toFixed(0)} KB CNN · 98.07% Test Acc`;
+        document.getElementById("spell-name").textContent = "Draw a symbol to cast";
+        document.getElementById("json-out").textContent = JSON.stringify(
+          { status: "ready", model: manifest.version, params: manifest.totalParams, runtime: "browser-float32-js" },
+          null,
+          2
+        );
+        castBtn.disabled = false;
+      } catch (err) {
+        document.getElementById("model-badge").textContent = "Load Failed";
+        document.getElementById("json-out").textContent = JSON.stringify({ error: String(err) }, null, 2);
+      }
+    }
+    loadModel();
+
+    function preprocessCanvasTo64x64() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const imgData = ctx.getImageData(0, 0, w, h).data;
+      let minX = w, minY = h, maxX = -1, maxY = -1;
+
+      for (let y = 0; y < h; y++) {
+        for (let x = 0; x < w; x++) {
+          const i = (y * w + x) * 4;
+          const luma = 0.299 * imgData[i] + 0.587 * imgData[i + 1] + 0.114 * imgData[i + 2];
+          const ink = 255 - luma;
+          if (ink > 32) {
+            if (x < minX) minX = x;
+            if (y < minY) minY = y;
+            if (x > maxX) maxX = x;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX < minX || maxY < minY) return null;
+
+      const cw = maxX - minX + 1;
+      const ch = maxY - minY + 1;
+      const side = Math.max(cw, ch);
+      const pad = Math.max(4, Math.round(side * 0.15));
+      const sqSize = side + pad * 2;
+
+      const sq = document.createElement("canvas");
+      sq.width = sqSize;
+      sq.height = sqSize;
+      const sctx = sq.getContext("2d");
+      sctx.fillStyle = "#ffffff";
+      sctx.fillRect(0, 0, sqSize, sqSize);
+      const ox = Math.floor((sqSize - cw) / 2);
+      const oy = Math.floor((sqSize - ch) / 2);
+      sctx.drawImage(canvas, minX, minY, cw, ch, ox, oy, cw, ch);
+
+      const tmp64 = document.createElement("canvas");
+      tmp64.width = 64;
+      tmp64.height = 64;
+      const tctx = tmp64.getContext("2d", { willReadFrequently: true });
+      tctx.imageSmoothingEnabled = true;
+      tctx.imageSmoothingQuality = "high";
+      tctx.drawImage(sq, 0, 0, sqSize, sqSize, 0, 0, 64, 64);
+
+      const d64 = tctx.getImageData(0, 0, 64, 64).data;
+      const tensor = new Float32Array(64 * 64);
+      const prevImg = pctx.createImageData(64, 64);
+
+      for (let i = 0; i < 64 * 64; i++) {
+        const p = i * 4;
+        const luma = 0.299 * d64[p] + 0.587 * d64[p + 1] + 0.114 * d64[p + 2];
+        const ink = Math.max(0, Math.min(255, 255 - luma));
+        tensor[i] = ink / 255.0;
+        prevImg.data[p] = ink;
+        prevImg.data[p + 1] = ink;
+        prevImg.data[p + 2] = ink;
+        prevImg.data[p + 3] = 255;
+      }
+      pctx.putImageData(prevImg, 0, 0);
+      return tensor;
+    }
+
+    function classifyNow() {
+      if (!engine) return;
+      const tensor = preprocessCanvasTo64x64();
+      if (!tensor) {
+        document.getElementById("spell-name").textContent = "Canvas is empty";
+        document.getElementById("spell-sub").textContent = "Draw a stroke before casting.";
+        return;
+      }
+      const data = engine.predict(tensor);
+      const pill = data.accepted
+        ? `<span class="pill pill-ok">CAST ACCEPTED</span>`
+        : `<span class="pill pill-rej">REJECTED (OOD)</span>`;
+      document.getElementById("spell-name").innerHTML = `${data.spell_en} (${data.spell_vi}) ${pill}`;
+      document.getElementById("spell-sub").textContent = data.accepted
+        ? `Symbol: ${data.symbol} · Confidence: ${(data.confidence * 100).toFixed(1)}%`
+        : `Blocked: ${data.rejection_reason}`;
+
+      for (const k of ["meteor", "wind", "barrier"]) {
+        const pct = ((data.probabilities[k] || 0) * 100).toFixed(1);
+        document.getElementById(`p-${k}`).textContent = `${pct}%`;
+        document.getElementById(`b-${k}`).style.width = `${pct}%`;
+      }
+      document.getElementById("m-lat").textContent = `${data.latency_ms} ms`;
+      document.getElementById("m-ent").textContent = data.normalized_entropy;
+      document.getElementById("m-mar").textContent = data.top2_margin;
+      document.getElementById("json-out").textContent = JSON.stringify(data, null, 2);
+    }
+
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+        y: (e.clientY - rect.top) * (canvas.height / rect.height),
+      };
+    }
+
+    canvas.addEventListener("pointerdown", e => {
+      drawing = true;
+      canvas.setPointerCapture(e.pointerId);
+      const p = getPos(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    canvas.addEventListener("pointermove", e => {
+      if (!drawing) return;
+      const p = getPos(e);
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    canvas.addEventListener("pointerup", () => {
+      if (!drawing) return;
+      drawing = false;
+      classifyNow();
+    });
+
+    document.getElementById("clear-btn").addEventListener("click", resetCanvas);
+    castBtn.addEventListener("click", classifyNow);
+
+    window.drawPreset = function (shape) {
+      resetCanvas();
+      ctx.beginPath();
+      if (shape === "triangle") {
+        ctx.moveTo(160, 45);
+        ctx.lineTo(265, 240);
+        ctx.lineTo(55, 240);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (shape === "zigzag") {
+        ctx.moveTo(50, 95);
+        ctx.lineTo(130, 210);
+        ctx.lineTo(195, 95);
+        ctx.lineTo(270, 210);
+        ctx.stroke();
+      } else if (shape === "circle") {
+        ctx.arc(160, 150, 90, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (shape === "scribble") {
+        ctx.fillStyle = "#111827";
+        ctx.fillRect(25, 25, 270, 250);
+      }
+      classifyNow();
+    };
+  </script>
+</body>
+</html>

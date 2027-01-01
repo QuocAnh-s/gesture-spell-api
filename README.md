@@ -1,5 +1,6 @@
 # Gesture Spell API (`gesture-spell-api`)
 
+[![Live Browser Demo](https://img.shields.io/badge/Live%20Demo-Draw%20Spells%20in%20Browser-38bdf8?style=flat-square&logo=googlechrome&logoColor=white)](https://quocanh-s.github.io/gesture-spell-api/)
 [![CI](https://github.com/QuocAnh-s/gesture-spell-api/actions/workflows/ci.yml/badge.svg)](https://github.com/QuocAnh-s/gesture-spell-api/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Zero TensorFlow](https://img.shields.io/badge/Runtime-Pure%20NumPy%20(Zero%20TF)-10b981?style=flat-square)
@@ -8,6 +9,8 @@
 An **ultra-lightweight, zero-TensorFlow gesture recognition microservice** powering spell-casting for the 2D Tower Defense game [**Vệ Binh Cổ Thạch**](https://github.com/phamdangkhoa230305/VeBinhCoThach).
 
 It extracts the trained 3-layer Quick, Draw! CNN (**220,903 parameters · 803 KB**) into a **pure-NumPy vectorized inference engine**, eliminates the ~500 MB TensorFlow runtime dependency, adds a **multi-signal out-of-distribution (OOD) stroke rejection guard**, and provides an **interactive HTML5 Drawing Canvas Web UI** alongside Unity-compatible REST endpoints.
+
+> **[🌐 Try the Live Interactive Demo (Zero Install · Runs in Your Browser)](https://quocanh-s.github.io/gesture-spell-api/)** — draws directly on an HTML5 Canvas and executes the exact 220,903-parameter CNN (`862.9 KB` Float32 binary) client-side in ~10 ms on desktop or mobile.
 
 ---
 
